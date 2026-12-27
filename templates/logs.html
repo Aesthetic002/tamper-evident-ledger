@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Logs | Tamper-Evident Ledger{% endblock %}
+
+{% block content %}
+    <header class="content-heading">
+        <div>
+            <p class="eyebrow">Administrator</p>
+            <h1>System logs</h1>
+            <p class="muted">Browse audit and certificate verification history.</p>
+        </div>
+    </header>
+
+    <div class="log-tabs" role="tablist" aria-label="Log type">
+        <button class="log-tab" id="audit-tab" type="button" role="tab"
+                aria-selected="true" aria-controls="logs-panel"
+                data-log-type="audit">
+            Audit log
+        </button>
+        <button class="log-tab" id="verification-tab" type="button" role="tab"
+                aria-selected="false" aria-controls="logs-panel"
+                data-log-type="verification" tabindex="-1">
+            Verification log
+        </button>
+    </div>
+
+    <section id="logs-panel" role="tabpanel" aria-labelledby="audit-tab">
+        <form class="log-filters card" id="log-filters">
+            <div class="log-filter-field" id="action-filter">
+                <label for="filter-action">Action</label>
+                <select class="form-control" id="filter-action" name="action">
+                    <option value="">All actions</option>
+                    <option value="ISSUE">Issue</option>
+                    <option value="CORRECT">Correct</option>
+                    <option value="UPDATE_ATTEMPT">Update attempt</option>
+                    <option value="LOGIN">Login</option>
+                    <option value="NL_QUERY">Natural-language query</option>
+                    <option value="HASH_CHAIN_VERIFICATION">Hash-chain verification</option>
+                    <option value="AI_MODEL_TRAINING">AI model training</option>
+                    <option value="AI_ANOMALY_DETECTION">AI anomaly detection</option>
+                    <option value="CERTIFICATE_UPLOAD">Certificate upload</option>
+                    <option value="OCR_EXTRACTION">OCR extraction</option>
+                    <option value="CERTIFICATE_VERIFICATION">Certificate verification</option>
+                    <option value="AI_ALERT_REVIEWED">AI alert reviewed</option>
+                    <option value="AI_ALERT_DISMISSED">AI alert dismissed</option>
+                </select>
+            </div>
+            <div class="log-filter-field" id="outcome-filter">
+                <label for="filter-outcome">Outcome</label>
+                <select class="form-control" id="filter-outcome" name="outcome">
+                    <option value="">All outcomes</option>
+                    <option value="SUCCESS">Success</option>
+                    <option value="REJECTED">Rejected</option>
+                    <option value="FAILED">Failed</option>
+                    <option value="FAILURE">Failure</option>
+                </select>
+            </div>
+            <div class="log-filter-field" id="result-filter" hidden>
+                <label for="filter-result">Result</label>
+                <select class="form-control" id="filter-result" name="result">
+                    <option value="">All results</option>
+                    <option value="VALID">Valid</option>
+                    <option value="INTEGRITY_FAILURE">Integrity failure</option>
+                    <option value="NOT_FOUND">Not found</option>
+                </select>
+            </div>
+            <div class="log-filter-field">
+                <label for="filter-from">From</label>
+                <input class="form-control" id="filter-from" name="from"
+                       type="date">
+            </div>
+            <div class="log-filter-field">
+                <label for="filter-to">To</label>
+                <input class="form-control" id="filter-to" name="to"
+                       type="date">
+            </div>
+            <div class="log-filter-actions">
+                <button class="button button-primary" type="submit">Apply filters</button>
+                <button class="button button-secondary" id="clear-filters"
+                        type="button">Clear</button>
+            </div>
+        </form>
+
+        <div class="ledger-error" id="logs-error" role="alert" hidden></div>
+        <div class="loading-state" id="logs-loading" role="status" hidden>
+            <span class="loading-spinner" aria-hidden="true"></span>
+            <span>Loading log entries...</span>
+        </div>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead id="logs-table-head"></thead>
+                <tbody id="logs-table-body"></tbody>
+            </table>
+        </div>
+        <div class="empty-state" id="logs-empty" hidden>
+            <p class="empty-state-title">No log entries found</p>
+            <p>Try changing or clearing the filters.</p>
+        </div>
+
+        <nav class="log-pagination" aria-label="Log pagination">
+            <button class="button button-secondary" id="previous-page"
+                    type="button" disabled>Previous</button>
+            <span id="page-summary" aria-live="polite">Page 1 of 1 · 0 entries</span>
+            <button class="button button-secondary" id="next-page"
+                    type="button" disabled>Next</button>
+        </nav>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script type="module" src="{{ url_for('static', filename='js/logs.js') }}"></script>
+{% endblock %}

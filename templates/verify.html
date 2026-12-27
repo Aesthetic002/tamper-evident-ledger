@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Certificate | Tamper-Evident Ledger{% endblock %}
+
+{% block content %}
+    <section class="certificate-verify-page">
+        <header class="content-heading verify-heading">
+            <p class="eyebrow">Certificate Verification</p>
+            <h1>Verify a certificate</h1>
+            <p class="muted">Enter the certificate number printed on the document.</p>
+        </header>
+
+        <p class="empty-state-title verify-empty" id="certificate-empty">
+            Enter a certificate number to begin verification.
+        </p>
+        <div class="loading-state verify-loading" id="verify-loading"
+             role="status" aria-live="polite" hidden>
+            <span class="loading-spinner" aria-hidden="true"></span>
+            <span>Verifying certificate...</span>
+        </div>
+        <form class="certificate-lookup" id="certificate-verify-form">
+            <label class="visually-hidden" for="certificate-number">
+                Certificate number
+            </label>
+            <input id="certificate-number" name="certificate_no"
+                   type="text" maxlength="64" autocomplete="off"
+                   placeholder="Enter certificate number" required autofocus>
+            <button class="button button-primary" id="verify-submit" type="submit">
+                Verify
+            </button>
+        </form>
+
+        <section class="card certificate-result" id="certificate-result"
+                 aria-live="polite" aria-atomic="true" hidden>
+            <div class="certificate-result-heading">
+                <span class="status-pill" id="certificate-status"></span>
+            </div>
+            <p class="certificate-generic-message" id="certificate-message"
+               hidden></p>
+
+            <dl class="certificate-fields" id="certificate-fields" hidden>
+                <div>
+                    <dt>Name</dt>
+                    <dd id="certificate-name"></dd>
+                </div>
+                <div>
+                    <dt>Branch</dt>
+                    <dd id="certificate-branch"></dd>
+                </div>
+                <div>
+                    <dt>Type</dt>
+                    <dd id="certificate-type"></dd>
+                </div>
+                <div>
+                    <dt>Marks</dt>
+                    <dd id="certificate-marks"></dd>
+                </div>
+                <div>
+                    <dt>Issue date</dt>
+                    <dd><time id="certificate-issue-date"></time></dd>
+                </div>
+            </dl>
+
+            <p class="superseded-notice" id="superseded-notice" hidden>
+                Superseded by a correction.
+            </p>
+        </section>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script type="module" src="{{ url_for('static', filename='js/verify.js') }}"></script>
+{% endblock %}

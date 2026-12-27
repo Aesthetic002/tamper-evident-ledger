@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}AI Anomaly Alerts | Tamper-Evident Ledger{% endblock %}
+
+{% block content %}
+    <header class="content-heading">
+        <div>
+            <p class="eyebrow">AI advisory</p>
+            <h1>Academic anomaly alerts</h1>
+            <p class="muted">
+                Faculty see alerts related to records they created. Administrators can
+                review all AI-generated record alerts.
+            </p>
+        </div>
+    </header>
+
+    <p class="permanent-advisory-note">
+        AI flags are advisory and are not proof of fraud or tampering. Integrity is
+        decided by the SHA-256 hash chain.
+    </p>
+
+    <div class="ledger-error" id="anomaly-alerts-error" role="alert" hidden></div>
+    <div class="loading-state" id="anomaly-alerts-loading" role="status">
+        <span class="loading-spinner" aria-hidden="true"></span>
+        <span>Loading anomaly alerts...</span>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th scope="col">Detected</th>
+                    <th scope="col">Record / activity</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Risk level</th>
+                    <th scope="col">Risk score</th>
+                    <th scope="col">Reason</th>
+                    <th scope="col">Review status</th>
+                </tr>
+            </thead>
+            <tbody id="anomaly-alerts-body"></tbody>
+        </table>
+    </div>
+    <div class="empty-state" id="anomaly-alerts-empty" hidden>
+        <p class="empty-state-title">No AI anomaly alerts</p>
+        <p>There are no alerts available for your account.</p>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script type="module" src="{{ url_for('static', filename='js/anomaly_alerts.js') }}"></script>
+{% endblock %}

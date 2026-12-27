@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Issue Academic Record | Tamper-Evident Ledger{% endblock %}
+
+{% block content %}
+    <header class="content-heading">
+        <div>
+            <p class="eyebrow">Tamper-Evident Ledger</p>
+            <h1>Issue academic record</h1>
+            <p class="muted">Issue a marks record and its linked certificate.</p>
+        </div>
+    </header>
+
+    <section class="card issue-card">
+        <div class="issue-error" id="issue-error" role="alert" aria-live="assertive"
+             hidden></div>
+        <div class="issue-success card" id="issue-success" role="status"
+             aria-live="polite" tabindex="-1" hidden>
+            <h2>Record issued successfully</h2>
+            <dl class="issue-result-list">
+                <div>
+                    <dt>Certificate number</dt>
+                    <dd id="issued-certificate-number"></dd>
+                </div>
+                <div>
+                    <dt>Record ID</dt>
+                    <dd id="issued-record-id"></dd>
+                </div>
+                <div>
+                    <dt>Current hash</dt>
+                    <dd><code id="issued-current-hash"></code></dd>
+                </div>
+            </dl>
+        </div>
+
+        <form id="issue-form" method="post" action="{{ url_for('issuance.issue_record') }}"
+              novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-field student-search-field">
+                <label for="student-search">Student (search by roll number)</label>
+                <input class="form-control" id="student-search" type="search"
+                       autocomplete="off"
+                       role="combobox" aria-autocomplete="list" aria-expanded="false"
+                       aria-controls="student-suggestions"
+                       aria-describedby="student-selection-status">
+                <input id="student-id" name="student_id" type="hidden">
+                <ul id="student-suggestions" class="student-suggestions"
+                    role="listbox" aria-label="Matching students" hidden></ul>
+                <span id="student-search-loading" class="muted"
+                      role="status" aria-live="polite" hidden>
+                    Searching students...
+                </span>
+                <span id="student-selection-status" class="muted" aria-live="polite">
+                    Enter at least 2 characters, then select a student.
+                </span>
+            </div>
+
+            <div class="form-field">
+                <label for="record-type">Record type</label>
+                <input class="form-control" id="record-type" name="record_type"
+                       type="text" maxlength="100" required>
+            </div>
+
+            <div class="form-field">
+                <label for="marks">Marks</label>
+                <input class="form-control" id="marks" name="marks_or_result"
+                       type="number" min="0" max="100" step="1" required>
+                <span class="muted">Enter a whole number from 0 to 100.</span>
+            </div>
+
+            <div class="form-field correction-toggle">
+                <label for="correct-existing">
+                    <input id="correct-existing" type="checkbox">
+                    Correct an existing record
+                </label>
+            </div>
+
+            <div class="form-field" id="correction-field" hidden>
+                <label for="original-record-id">Original record ID</label>
+                <input class="form-control" id="original-record-id"
+                       name="corrects_record_id" type="number" min="1" step="1"
+                       disabled>
+                <span class="muted">
+                    The original record must belong to the selected student.
+                </span>
+            </div>
+
+            <button class="button button-primary" id="issue-submit" type="submit">
+                Issue record
+            </button>
+        </form>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script type="module" src="{{ url_for('static', filename='js/issue.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in | Tamper-Evident Ledger{% endblock %}
+
+{% block content %}
+    <section class="card login-card" aria-labelledby="page-title">
+        <p class="eyebrow">College Certificate Verification</p>
+        <h1 id="page-title">Sign in</h1>
+        <p class="muted">Use your assigned college account to continue.</p>
+
+        <div class="inline-error" id="login-error" role="alert" aria-live="assertive" hidden></div>
+        <form id="login-form" method="post" action="{{ url_for('auth.login') }}">
+            {{ form.hidden_tag() }}
+            <div class="form-field">
+                {{ form.email.label }}
+                {{ form.email(autocomplete="username", required=true, autofocus=true, class_="form-control", **{"data-login-field": "email"}) }}
+                <span class="field-error" data-field-error="email" aria-live="polite">{%- for error in form.email.errors -%}{{ error }}{% if not loop.last %} {% endif %}{%- endfor -%}</span>
+            </div>
+            <div class="form-field">
+                {{ form.password.label }}
+                {{ form.password(autocomplete="current-password", required=true, class_="form-control", **{"data-login-field": "password"}) }}
+                <span class="field-error" data-field-error="password" aria-live="polite">{%- for error in form.password.errors -%}{{ error }}{% if not loop.last %} {% endif %}{%- endfor -%}</span>
+            </div>
+            {{ form.submit(class_="button button-primary") }}
+        </form>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script type="module" src="{{ url_for('static', filename='js/login.js') }}"></script>
+{% endblock %}

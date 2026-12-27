@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}AI Anomaly Dashboard | Tamper-Evident Ledger{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+{% endblock %}
+
+{% block content %}
+    <header class="content-heading">
+        <div>
+            <p class="eyebrow">Administrator · Isolation Forest</p>
+            <h1>AI anomaly dashboard</h1>
+            <p class="muted">
+                Unsupervised alerts are advisory and do not determine cryptographic integrity.
+            </p>
+        </div>
+    </header>
+
+    <p class="permanent-advisory-note">
+        AI alerts require human review. Hash-chain verification remains the authoritative
+        tamper-detection mechanism. These alerts are not proof of fraud or tampering.
+    </p>
+
+    <div class="topbar-actions ai-controls">
+        <button class="button button-primary" id="detect-anomalies" type="button"
+                aria-label="Run AI anomaly detection">
+            Run anomaly detection
+        </button>
+        <button class="button button-secondary" id="retrain-model" type="button"
+                aria-label="Retrain the Isolation Forest model">
+            Retrain model
+        </button>
+    </div>
+
+    <div class="inline-error" id="ai-dashboard-error" role="alert" hidden></div>
+    <div class="inline-status" id="ai-dashboard-status" role="status"
+         aria-live="polite"></div>
+    <div class="loading-state" id="ai-dashboard-loading" role="status">
+        <span class="loading-spinner" aria-hidden="true"></span>
+        <span>Loading AI anomaly status...</span>
+    </div>
+
+    <div id="ai-dashboard-content" hidden>
+        <section class="stats-grid" aria-label="AI anomaly statistics">
+            <article class="card stat-card">
+                <span class="stat-label">Records analyzed</span>
+                <strong id="anomaly-record-count">0</strong>
+            </article>
+            <article class="card stat-card">
+                <span class="stat-label">Alerts</span>
+                <strong id="anomaly-alert-count">0</strong>
+            </article>
+            <article class="card stat-card">
+                <span class="stat-label">High risk</span>
+                <strong id="anomaly-high-count">0</strong>
+            </article>
+            <article class="card stat-card">
+                <span class="stat-label">Medium risk</span>
+                <strong id="anomaly-medium-count">0</strong>
+            </article>
+            <article class="card stat-card">
+                <span class="stat-label">Low risk</span>
+                <strong id="anomaly-low-count">0</strong>
+            </article>
+        </section>
+
+        <section class="card" aria-labelledby="model-status-heading">
+            <h2 class="card-title" id="model-status-heading">Model status</h2>
+            <p><strong>Academic-record model:</strong> <span id="model-status">Unknown</span></p>
+            <p><strong>Last training:</strong> <span id="model-trained-at">Not available</span></p>
+            <p><strong>Verifier-activity model:</strong> <span id="verifier-model-status">Unknown</span></p>
+            <p><strong>Last verifier-model training:</strong> <span id="verifier-model-trained-at">Not available</span></p>
+        </section>
+
+        <section class="card" aria-labelledby="ocr-stats-heading">
+            <h2 class="card-title" id="ocr-stats-heading">OCR verification statistics</h2>
+            <div class="stats-grid" aria-label="Document verification counts">
+                <article class="card stat-card">
+                    <span class="stat-label">Total checks</span>
+                    <strong id="ocr-total-count">0</strong>
+                </article>
+                <article class="card stat-card">
+                    <span class="stat-label">Verified / matched</span>
+                    <strong id="ocr-verified-count">0</strong>
+                </article>
+                <article class="card stat-card">
+                    <span class="stat-label">Mismatches</span>
+                    <strong id="ocr-mismatch-count">0</strong>
+                </article>
+                <article class="card stat-card">
+                    <span class="stat-label">Review required</span>
+                    <strong id="ocr-review-count">0</strong>
+                </article>
+            </div>
+            <div class="inline-error" id="ocr-stats-error" role="alert" hidden></div>
+        </section>
+
+        <section class="card chart-card" aria-labelledby="anomaly-category-heading">
+            <h2 class="card-title" id="anomaly-category-heading">
+                Anomalies by category
+            </h2>
+            <div class="inline-error" id="anomaly-chart-error" role="alert" hidden></div>
+            <div class="chart-container chart-container-small">
+                <canvas id="anomaly-category-chart"
+                        aria-label="Doughnut chart of AI anomaly alert categories"
+                        role="img"></canvas>
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="recent-ai-alerts-heading">
+            <h2 class="card-title" id="recent-ai-alerts-heading">Recent anomaly alerts</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Detected</th>
+                            <th scope="col">Record / activity</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Risk</th>
+                            <th scope="col">Reason</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ai-alerts-body"></tbody>
+                </table>
+            </div>
+            <div class="empty-state" id="ai-alerts-empty" hidden>
+                <p class="empty-state-title">No AI alerts to show</p>
+                <p>Run detection to analyze available academic records.</p>
+            </div>
+        </section>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script type="module" src="{{ url_for('static', filename='js/ai_dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}AI Results | Tamper-Evident Ledger{% endblock %}
+
+{% block content %}
+    <header class="content-heading">
+        <div>
+            <p class="eyebrow">Administrator · Model evaluation</p>
+            <h1>AI and anomaly results</h1>
+            <p class="muted">
+                Scores come from the saved Isolation Forest models, compared with
+                deterministic rules and with both methods combined.
+            </p>
+        </div>
+    </header>
+
+    <p class="permanent-advisory-note">
+        Labels are synthetic injected anomalies, and the models are scored on data
+        they may have been trained on. Scores are not real-world accuracy.
+    </p>
+
+    <div class="ledger-error" id="ai-results-error" role="alert" hidden></div>
+    <div class="loading-state" id="ai-results-loading" role="status">
+        <span class="loading-spinner" aria-hidden="true"></span>
+        <span>Loading AI results...</span>
+    </div>
+    <div class="empty-state" id="ai-results-empty" hidden>
+        <p class="empty-state-title">No analytics data available</p>
+        <p>There are no records, anomaly labels, or verifier windows to analyze.</p>
+    </div>
+
+    <div id="ai-results-content" hidden>
+    <p class="permanent-advisory-note" id="ai-model-status" role="status" hidden></p>
+    <section class="stats-grid" aria-label="AI evaluation key performance indicators">
+        <article class="card stat-card">
+            <span class="stat-label">Records</span>
+            <strong id="kpi-records">—</strong>
+        </article>
+        <article class="card stat-card">
+            <span class="stat-label">Labelled anomalies</span>
+            <strong id="kpi-anomalies">—</strong>
+        </article>
+        <article class="card stat-card">
+            <span class="stat-label">Model precision</span>
+            <strong id="kpi-precision">—</strong>
+        </article>
+        <article class="card stat-card">
+            <span class="stat-label">Model recall</span>
+            <strong id="kpi-recall">—</strong>
+        </article>
+        <article class="card stat-card">
+            <span class="stat-label">Model F1</span>
+            <strong id="kpi-f1">—</strong>
+        </article>
+    </section>
+
+    <section class="card" aria-labelledby="model-breakdown-title">
+        <h2 class="card-title" id="model-breakdown-title">Results by model</h2>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Model</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Events scored</th>
+                        <th scope="col">Events flagged</th>
+                        <th scope="col">Precision</th>
+                        <th scope="col">Recall</th>
+                        <th scope="col">F1</th>
+                    </tr>
+                </thead>
+                <tbody id="model-breakdown-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="chain-tests-title">
+        <h2 class="card-title" id="chain-tests-title">Hash-chain tests</h2>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Test</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Result</th>
+                    </tr>
+                </thead>
+                <tbody id="chain-tests-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="analytics-grid">
+        <section class="card chart-card" aria-labelledby="metrics-chart-title">
+            <h2 class="card-title" id="metrics-chart-title">
+                Precision, recall, and F1 by method
+            </h2>
+            <div class="chart-container">
+                <canvas id="metric-comparison-chart"
+                        aria-label="Grouped precision, recall and F1 bars for rules, model and combined methods"
+                        role="img"></canvas>
+            </div>
+        </section>
+
+        <section class="card chart-card" aria-labelledby="anomaly-chart-title">
+            <h2 class="card-title" id="anomaly-chart-title">
+                Anomalies the model caught and missed, by type
+            </h2>
+            <div class="chart-container">
+                <canvas id="anomalies-by-type-chart"
+                        aria-label="Stacked bars of caught and missed anomalies by type"
+                        role="img"></canvas>
+            </div>
+        </section>
+
+        <section class="card chart-card" aria-labelledby="risk-chart-title">
+            <h2 class="card-title" id="risk-chart-title">
+                Model risk-score histogram
+            </h2>
+            <div class="chart-container">
+                <canvas id="risk-histogram-chart"
+                        aria-label="Logarithmic histogram of normal and anomalous risk scores"
+                        role="img"></canvas>
+            </div>
+        </section>
+
+        <section class="card chart-card" aria-labelledby="windows-chart-title">
+            <h2 class="card-title" id="windows-chart-title">
+                Busiest verifier windows
+            </h2>
+            <div class="chart-container">
+                <canvas id="verifier-windows-chart"
+                        aria-label="Verifier lookup windows, with abuse windows highlighted red"
+                        role="img"></canvas>
+            </div>
+        </section>
+    </div>
+
+    <section class="card" aria-labelledby="confusion-title">
+        <h2 class="card-title" id="confusion-title">
+            Model confusion matrix
+        </h2>
+        <div class="table-wrap">
+            <table class="data-table confusion-matrix">
+                <thead>
+                    <tr>
+                        <th scope="col">Actual / Predicted</th>
+                        <th scope="col">Anomaly</th>
+                        <th scope="col">Normal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">Anomaly</th>
+                        <td id="confusion-tp">—</td>
+                        <td id="confusion-fn">—</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Normal</th>
+                        <td id="confusion-fp">—</td>
+                        <td id="confusion-tn">—</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script type="module" src="{{ url_for('static', filename='js/ai_results.js') }}"></script>
+{% endblock %}

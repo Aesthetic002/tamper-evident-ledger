@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Anomaly Alerts | Tamper-Evident Ledger{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+{% endblock %}
+
+{% block content %}
+    <header class="content-heading">
+        <div>
+            <p class="eyebrow">Administrator</p>
+            <h1>Anomaly alerts</h1>
+            <p class="muted">Review AI-generated advisory alerts and risk scores.</p>
+        </div>
+    </header>
+
+    <section class="stats-grid" aria-label="Alert status totals">
+        <article class="card stat-card">
+            <span class="stat-label">Open</span>
+            <strong id="open-count">—</strong>
+        </article>
+        <article class="card stat-card">
+            <span class="stat-label">Reviewed</span>
+            <strong id="reviewed-count">—</strong>
+        </article>
+        <article class="card stat-card">
+            <span class="stat-label">Dismissed</span>
+            <strong id="dismissed-count">—</strong>
+        </article>
+    </section>
+
+    <section class="card chart-card" aria-labelledby="alert-chart-title">
+        <h2 class="card-title" id="alert-chart-title">Alerts by status</h2>
+        <div class="chart-container chart-container-small">
+            <canvas id="alert-status-chart"
+                    aria-label="Doughnut chart of alert counts by status"
+                    role="img"></canvas>
+        </div>
+    </section>
+
+    <p class="permanent-advisory-note">
+        AI flags are advisory. Integrity is decided by the hash chain.
+    </p>
+
+    <form class="log-filters card" id="alert-filters">
+        <div class="log-filter-field">
+            <label for="alert-risk-filter">Risk level</label>
+            <select class="form-control" id="alert-risk-filter" name="risk_level">
+                <option value="">All risk levels</option>
+                <option value="HIGH">High</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="LOW">Low</option>
+            </select>
+        </div>
+        <div class="log-filter-field">
+            <label for="alert-from-filter">From</label>
+            <input class="form-control" id="alert-from-filter" name="from" type="date">
+        </div>
+        <div class="log-filter-field">
+            <label for="alert-to-filter">To</label>
+            <input class="form-control" id="alert-to-filter" name="to" type="date">
+        </div>
+        <div class="log-filter-actions">
+            <button class="button button-primary" type="submit">Apply filters</button>
+            <button class="button button-secondary" id="clear-alert-filters"
+                    type="button">Clear</button>
+        </div>
+    </form>
+
+    <div class="inline-error" id="alert-action-error" role="alert" hidden></div>
+    <div class="visually-hidden" id="alert-action-status" role="status"
+         aria-live="polite"></div>
+    <div class="ledger-error" id="alerts-error" role="alert" hidden></div>
+    <div class="loading-state" id="alerts-loading" role="status">
+        <span class="loading-spinner" aria-hidden="true"></span>
+        <span>Loading alerts...</span>
+    </div>
+
+    <section class="table-wrap" aria-label="Anomaly alerts">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th scope="col">Time</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Record</th>
+                    <th scope="col">Risk score</th>
+                    <th scope="col">Reason</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="alerts-table-body"></tbody>
+        </table>
+    </section>
+    <div class="empty-state" id="alerts-empty" hidden>
+        <p class="empty-state-title">No alerts found</p>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script type="module" src="{{ url_for('static', filename='js/alerts.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,16 @@
+Flask
+Flask-SQLAlchemy
+Flask-Migrate
+Flask-Login
+Flask-WTF
+PyMySQL
+python-dotenv
+pandas
+numpy
+scikit-learn
+joblib
+openpyxl
+pytesseract
+PyMuPDF
+Pillow
+pytest

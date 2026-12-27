@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Ledger Integrity | Tamper-Evident Ledger{% endblock %}
+
+{% block content %}
+    <header class="content-heading">
+        <div>
+            <p class="eyebrow">Tamper-Evident Ledger</p>
+            <h1>Hash-chain integrity</h1>
+            <p class="muted">
+                Verification is read-only for academic records. The check is
+                appended to the audit log.
+            </p>
+        </div>
+    </header>
+
+    <p class="verification-time">
+        Verification time:
+        <time datetime="{{ result.verified_at }}">
+            {{ result.verified_at | replace("+00:00", " UTC") }}
+        </time>
+    </p>
+
+    <form class="record-search" method="get" action="{{ url_for('integrity.integrity_dashboard') }}">
+        <label for="record-id">Verify one record by ID</label>
+        <input id="record-id" name="record_id" type="number" min="1" required>
+        <button class="button button-primary" type="submit">Verify record</button>
+    </form>
+
+    {% if result.scope == "record" and not result.record_found %}
+        <div class="integrity-alert integrity-alert-invalid" role="status">
+            Overall status: FAILURE.
+            Academic record {{ result.requested_record_id }} was not found.
+        </div>
+    {% else %}
+        <section class="stats-grid" aria-label="Integrity verification summary">
+            <article class="card stat-card">
+                <span class="stat-label">Records checked</span>
+                <strong>{{ result.total_records_checked }}</strong>
+            </article>
+            <article class="card stat-card">
+                <span class="stat-label">Valid records</span>
+                <strong>{{ result.valid_records }}</strong>
+            </article>
+            <article class="card stat-card">
+                <span class="stat-label">Invalid records</span>
+                <strong>{{ result.invalid_records }}</strong>
+            </article>
+        </section>
+
+        {% if result.valid %}
+            <div class="integrity-alert integrity-alert-valid" role="status">
+                Overall status: SUCCESS.
+                {% if result.total_records_checked == 0 %}
+                    No academic records are available to verify.
+                {% else %}
+                    No hash-chain integrity failures were detected.
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="integrity-alert integrity-alert-invalid" role="alert">
+                Overall status: FAILURE. Integrity failures detected.
+                {% if result.first_invalid_record_id is not none %}
+                    First invalid record: {{ result.first_invalid_record_id }}.
+                {% endif %}
+            </div>
+
+            <section class="failure-list" aria-labelledby="failure-heading">
+                <h2 id="failure-heading">Invalid record details</h2>
+                {% for record in result.records if not record.valid %}
+                    <article class="card failure-card">
+                        <h3>
+                            Record
+                            <a href="{{ url_for('integrity.record_integrity', record_id=record.record_id) }}">
+                                {{ record.record_id }}
+                            </a>
+                        </h3>
+                        {% if record.expected_previous_record_id is not none %}
+                            <p class="muted">
+                                Expected previous record:
+                                {{ record.expected_previous_record_id }}
+                            </p>
+                        {% endif %}
+                        <ul>
+                            {% for reason in record.reasons %}
+                                <li>{{ reason }}</li>
+                            {% endfor %}
+                        </ul>
+                    </article>
+                {% endfor %}
+            </section>
+        {% endif %}
+    {% endif %}
+{% endblock %}

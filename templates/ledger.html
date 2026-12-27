@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Academic Ledger | Tamper-Evident Ledger{% endblock %}
+
+{% block content %}
+    <header class="content-heading">
+        <div>
+            <p class="eyebrow">Tamper-Evident Ledger</p>
+            <h1>Academic record chain</h1>
+            <p class="muted">Browse records in chronological chain order.</p>
+        </div>
+    </header>
+
+    <section class="ledger-controls" aria-label="Ledger controls">
+        <form id="ledger-search" class="record-search">
+            <label for="ledger-record-id">Search by record ID</label>
+            <input id="ledger-record-id" name="record_id" type="number" min="1"
+                   inputmode="numeric">
+            <button class="button button-primary" type="submit">Search</button>
+            <button class="button button-secondary" id="clear-search" type="button">
+                Clear search
+            </button>
+        </form>
+
+        <div class="ledger-actions">
+            <button class="button button-secondary" id="toggle-table" type="button"
+                    aria-pressed="false" aria-controls="ledger-table-view">
+                Switch to table view
+            </button>
+            <button class="button button-primary" id="verify-chain" type="button">
+                Verify chain
+            </button>
+        </div>
+        <span class="visually-hidden" id="verify-chain-loading"
+              role="status" aria-live="polite" hidden>
+            Verifying the complete ledger chain...
+        </span>
+    </section>
+
+    <div class="ledger-banner" id="chain-status" role="status" aria-live="polite" hidden></div>
+    <section class="ledger-failure-summary card" id="verification-failure-details"
+             aria-label="Chain verification failure details" hidden></section>
+    <div class="ledger-error" id="ledger-error" role="alert" hidden></div>
+    <div class="loading-state" id="ledger-loading" role="status" hidden>
+        <span class="loading-spinner" aria-hidden="true"></span>
+        <span>Loading ledger records...</span>
+    </div>
+    <div class="empty-state" id="ledger-empty" hidden>
+        <p class="empty-state-title">No records found</p>
+        <p>Try clearing the record ID search.</p>
+    </div>
+
+    <section id="ledger-block-view" class="ledger-block-view"
+             aria-label="Linked academic records"></section>
+
+    <section id="ledger-table-view" class="table-wrap" aria-label="Ledger records table" hidden>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th scope="col">Record ID</th>
+                    <th scope="col">Marks / result</th>
+                    <th scope="col">Previous hash</th>
+                    <th scope="col">Current hash</th>
+                    <th scope="col">Correction</th>
+                    <th scope="col">Chain status</th>
+                </tr>
+            </thead>
+            <tbody id="ledger-table-body"></tbody>
+        </table>
+    </section>
+
+    <nav class="ledger-pagination" aria-label="Ledger pages">
+        <button class="button button-secondary" id="previous-page" type="button">
+            Previous
+        </button>
+        <span id="page-status" aria-live="polite">Page 1</span>
+        <button class="button button-secondary" id="next-page" type="button">
+            Next
+        </button>
+    </nav>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script type="module" src="{{ url_for('static', filename='js/ledger.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Document Check | Tamper-Evident Ledger{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+{% endblock %}
+
+{% block content %}
+    <header class="content-heading">
+        <div>
+            <p class="eyebrow">Verifier · OCR-assisted comparison</p>
+            <h1>Certificate document check</h1>
+            <p class="muted">Upload a PDF, PNG, JPG, or JPEG file (maximum 5 MB).</p>
+        </div>
+    </header>
+
+    <p class="permanent-advisory-note">
+        A mismatch means manual review is needed, not proof of forgery.
+        OCR text alone is never proof of authenticity.
+    </p>
+
+    <form class="card document-upload-form" id="document-check-form">
+        <label class="upload-dropzone" id="document-dropzone" for="certificate-file"
+               tabindex="0" aria-label="Choose or drop a certificate document">
+            <span class="upload-dropzone-title">Drop certificate here or choose a file</span>
+            <span class="muted">PDF, PNG, JPG, or JPEG · 5 MB maximum</span>
+            <span id="selected-file-name" class="selected-file-name">No file selected</span>
+        </label>
+        <input id="certificate-file" name="document" type="file"
+               accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+               class="visually-hidden">
+        <button class="button button-primary" id="submit-document-check"
+                type="submit" aria-label="Verify uploaded certificate document">
+            Check document
+        </button>
+    </form>
+
+    <div class="inline-error" id="document-check-error" role="alert" hidden></div>
+    <div class="loading-state" id="document-check-loading" role="status" hidden>
+        <span class="loading-spinner" aria-hidden="true"></span>
+        <span>Extracting text and comparing with the ledger...</span>
+    </div>
+    <div class="empty-state" id="document-check-empty">
+        <p class="empty-state-title">Ready for a document</p>
+        <p>Choose or drop a certificate to begin a read-only comparison.</p>
+    </div>
+
+    <section class="card document-result" id="document-check-result" aria-live="polite"
+             hidden>
+        <h2 class="card-title">Verification result</h2>
+        <p class="document-result-summary">
+            <span id="document-result-status" class="status-pill"></span>
+        </p>
+        <p id="document-result-message"></p>
+        <p><strong>OCR confidence:</strong> <span id="document-result-confidence"></span></p>
+        <p><strong>Cryptographic integrity:</strong> <span id="document-integrity-status"></span></p>
+        <div class="document-comparison-grid">
+            <section aria-labelledby="document-extracted-heading">
+                <h3 id="document-extracted-heading">Extracted from document</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+                        <tbody id="document-extracted-body"></tbody>
+                    </table>
+                </div>
+            </section>
+            <section aria-labelledby="document-ledger-heading">
+                <h3 id="document-ledger-heading">Ledger record</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th scope="col">Field</th><th scope="col">Value</th><th scope="col">Comparison</th></tr>
+                        </thead>
+                        <tbody id="document-ledger-body"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </section>
+
+    <section class="card document-history" aria-labelledby="document-history-title">
+        <h2 class="card-title" id="document-history-title">Recent document checks</h2>
+        <div class="ledger-error" id="document-history-error" role="alert" hidden></div>
+        <div class="loading-state" id="document-history-loading" role="status">
+            <span class="loading-spinner" aria-hidden="true"></span>
+            <span>Loading your recent document checks...</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Time</th>
+                        <th scope="col">Certificate number</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Scan quality</th>
+                        <th scope="col">Mismatched fields</th>
+                    </tr>
+                </thead>
+                <tbody id="document-history-body"></tbody>
+            </table>
+        </div>
+        <div class="empty-state" id="document-history-empty" hidden>
+            <p class="empty-state-title">No previous checks</p>
+            <p>Your recent document verification history will appear here.</p>
+        </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script type="module" src="{{ url_for('static', filename='js/document_check.js') }}"></script>
+{% endblock %}

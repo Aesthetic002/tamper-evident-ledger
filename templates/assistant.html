@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Assistant | Tamper-Evident Ledger{% endblock %}
+
+{% block content %}
+    <header class="content-heading assistant-heading">
+        <div>
+            <p class="eyebrow">Administrator</p>
+            <h1>Audit assistant</h1>
+            <p class="muted">
+                Ask questions about audit, correction, verification, or anomaly summaries.
+            </p>
+        </div>
+        <span class="read-only-badge">
+            <span aria-hidden="true">✓</span>
+            Read-only - views only - logged
+        </span>
+    </header>
+
+    <section class="assistant-chat" aria-label="Audit assistant conversation">
+        <div class="assistant-history" id="assistant-history"
+             aria-live="polite" aria-relevant="additions">
+            <div class="assistant-welcome card">
+                <p class="empty-state-title">Ask an audit question</p>
+                <p class="muted">
+                    Queries are limited to approved summary views and are logged.
+                </p>
+            </div>
+        </div>
+
+        <div class="ledger-error assistant-error" id="assistant-error"
+             role="alert" hidden></div>
+        <div class="loading-state assistant-loading" id="assistant-loading"
+             role="status" aria-live="polite" hidden>
+            <span class="loading-spinner" aria-hidden="true"></span>
+            <span>Checking approved views and preparing results...</span>
+        </div>
+
+        <form class="assistant-form card" id="assistant-form">
+            <label for="assistant-question">Your question</label>
+            <textarea class="form-control" id="assistant-question"
+                      name="question" rows="3" maxlength="300"
+                      placeholder="For example: How many corrections were made this month?"
+                      required></textarea>
+            <div class="assistant-form-footer">
+                <span class="muted" id="question-count">0 / 300</span>
+                <button class="button button-primary" id="assistant-submit"
+                        type="submit">Ask assistant</button>
+            </div>
+        </form>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script type="module" src="{{ url_for('static', filename='js/assistant.js') }}"></script>
+{% endblock %}

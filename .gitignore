@@ -1,0 +1,16 @@
+# Secrets
+.env
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Created on each computer when the app runs
+instance/
+ai/model_artifacts/
+
+# Word lock files
+~$*

@@ -1,0 +1,47 @@
+{# TODO(api): Admin open-alert count, verifier recent-verification data, and faculty recent-issued-record data are not returned by the existing dashboard API. Omit those cards until the API exposes them. #}
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Tamper-Evident Ledger{% endblock %}
+
+{% block content %}
+    {% if access_denied %}
+        <section class="card" role="alert">
+            <h1>Access denied</h1>
+            <p class="muted">You are not authorized to access that dashboard.</p>
+        </section>
+    {% else %}
+        <header class="content-heading">
+            <div>
+                <p class="eyebrow">College Certificate Verification</p>
+                <h1>{{ current_user.role.role_name }} dashboard</h1>
+            </div>
+        </header>
+
+        <section class="stats-grid" aria-label="Project statistics">
+            <article class="card stat-card">
+                <span class="stat-label">Total records (Academic records)</span>
+                <strong data-format-number="{{ stats.academic_records }}">{{ stats.academic_records }}</strong>
+            </article>
+            <article class="card stat-card">
+                <span class="stat-label">Total students</span>
+                <strong data-format-number="{{ stats.students }}">{{ stats.students }}</strong>
+            </article>
+            <article class="card stat-card">
+                <span class="stat-label">Total Certificates</span>
+                <strong data-format-number="{{ stats.certificates }}">{{ stats.certificates }}</strong>
+            </article>
+        </section>
+
+        <p class="dashboard-actions">
+            <a class="button button-primary integrity-link"
+               href="{{ url_for('integrity.integrity_dashboard') }}">
+                Verify ledger integrity
+            </a>
+        </p>
+    {% endif %}
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script type="module" src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
