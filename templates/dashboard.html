@@ -1,5 +1,5 @@
-{# TODO(api): Admin open-alert count, verifier recent-verification data, and faculty recent-issued-record data are not returned by the existing dashboard API. Omit those cards until the API exposes them. #}
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 
 {% block title %}Dashboard | Tamper-Evident Ledger{% endblock %}
 
@@ -11,33 +11,159 @@
         </section>
     {% else %}
         <header class="content-heading">
-            <div>
-                <p class="eyebrow">College Certificate Verification</p>
-                <h1>{{ current_user.role.role_name }} dashboard</h1>
-            </div>
+            <h1>{{ current_user.role.role_name }} dashboard</h1>
         </header>
 
-        <section class="stats-grid" aria-label="Project statistics">
-            <article class="card stat-card">
-                <span class="stat-label">Total records (Academic records)</span>
-                <strong data-format-number="{{ stats.academic_records }}">{{ stats.academic_records }}</strong>
-            </article>
-            <article class="card stat-card">
-                <span class="stat-label">Total students</span>
-                <strong data-format-number="{{ stats.students }}">{{ stats.students }}</strong>
-            </article>
-            <article class="card stat-card">
-                <span class="stat-label">Total Certificates</span>
-                <strong data-format-number="{{ stats.certificates }}">{{ stats.certificates }}</strong>
-            </article>
+        <section class="chain-panel{% if not chain.valid %} chain-panel--broken{% endif %}"
+                 aria-labelledby="chain-panel-title">
+            <div class="chain-panel-heading">
+                <div>
+                    {% if chain.total_records_checked == 0 %}
+                        <h2 id="chain-panel-title">The ledger is empty</h2>
+                        <p>The chain starts with the first issued record.</p>
+                    {% elif chain.valid %}
+                        <h2 id="chain-panel-title">The chain is intact</h2>
+                        <p>
+                            {{ "{:,}".format(chain.total_records_checked) }}
+                            {{ "record matches its" if chain.total_records_checked == 1 else "records match their" }}
+                            stored hash. The newest are shown here.
+                        </p>
+                    {% elif record_changed %}
+                        <h2 id="chain-panel-title">Record {{ chain.first_invalid_record_id }} was changed</h2>
+                        <p>
+                            Its data no longer matches its stored hash.
+                            Failing records: {{ chain.invalid_records }}.
+                        </p>
+                    {% else %}
+                        <h2 id="chain-panel-title">The chain breaks at record {{ chain.first_invalid_record_id }}</h2>
+                        <p>
+                            It does not link to the record before it, so one may be missing.
+                            Failing records: {{ chain.invalid_records }}.
+                        </p>
+                    {% endif %}
+                </div>
+                <a class="button button-primary integrity-link"
+                   href="{{ url_for('integrity.integrity_dashboard') }}">
+                    Verify ledger integrity
+                </a>
+            </div>
+            {{ ui.chain_strip(chain_blocks) }}
         </section>
 
-        <p class="dashboard-actions">
-            <a class="button button-primary integrity-link"
-               href="{{ url_for('integrity.integrity_dashboard') }}">
-                Verify ledger integrity
-            </a>
-        </p>
+        <section class="stats-grid" aria-label="Project statistics">
+            <article class="stat-card">
+                <strong data-format-number="{{ stats.academic_records }}">{{ stats.academic_records }}</strong>
+                <span class="stat-label">Academic records</span>
+            </article>
+            <article class="stat-card">
+                <strong data-format-number="{{ stats.students }}">{{ stats.students }}</strong>
+                <span class="stat-label">Total students</span>
+            </article>
+            <article class="stat-card">
+                <strong data-format-number="{{ stats.certificates }}">{{ stats.certificates }}</strong>
+                <span class="stat-label">Certificates</span>
+            </article>
+            {% if open_alert_count is defined %}
+                <article class="stat-card">
+                    <strong data-format-number="{{ open_alert_count }}">{{ open_alert_count }}</strong>
+                    <span class="stat-label">Open AI alerts</span>
+                </article>
+            {% endif %}
+        </section>
+
+        {% if recent_alerts is defined %}
+            <section aria-labelledby="recent-heading">
+                <div class="section-heading">
+                    <h2 id="recent-heading">Newest open alerts</h2>
+                    <a href="{{ url_for('alerts.alerts_page') }}">Review all alerts</a>
+                </div>
+                {% if recent_alerts %}
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead><tr>
+                                <th scope="col">Detected</th>
+                                <th scope="col">Activity</th>
+                                <th scope="col">Type</th>
+                            </tr></thead>
+                            <tbody>
+                                {% for alert in recent_alerts %}
+                                    <tr>
+                                        <td>{{ alert.detected_at.strftime("%d %b %Y, %H:%M") }}</td>
+                                        <td>{{ alert.event_type | replace("_", " ") | capitalize }} {{ alert.event_id }}</td>
+                                        <td>{{ alert.anomaly_type | replace("_", " ") | capitalize }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state"><p>No alerts are waiting for review.</p></div>
+                {% endif %}
+            </section>
+        {% elif recent_records is defined %}
+            <section aria-labelledby="recent-heading">
+                <div class="section-heading">
+                    <h2 id="recent-heading">Records you issued</h2>
+                    <a href="{{ url_for('issuance.issue_page') }}">Issue a record</a>
+                </div>
+                {% if recent_records %}
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead><tr>
+                                <th scope="col">Record</th>
+                                <th scope="col">Student</th>
+                                <th scope="col">Type</th>
+                                <th scope="col">Marks</th>
+                                <th scope="col">Certificate</th>
+                            </tr></thead>
+                            <tbody>
+                                {% for record in recent_records %}
+                                    <tr>
+                                        <td><a href="{{ url_for('ledger.ledger_page', record_id=record.record_id) }}">{{ record.record_id }}</a></td>
+                                        <td>{{ record.student.name if record.student else "Unknown" }}</td>
+                                        <td>{{ record.record_type }}</td>
+                                        <td>{{ record.marks_or_result }}</td>
+                                        <td><code>{{ record.certificate.certificate_no if record.certificate else "None" }}</code></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state"><p>You have not issued any records yet.</p></div>
+                {% endif %}
+            </section>
+        {% elif recent_checks is defined %}
+            <section aria-labelledby="recent-heading">
+                <div class="section-heading">
+                    <h2 id="recent-heading">Certificates you checked</h2>
+                    <a href="{{ url_for('verification.verify_page') }}">Verify a certificate</a>
+                </div>
+                {% if recent_checks %}
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead><tr>
+                                <th scope="col">Checked</th>
+                                <th scope="col">Certificate</th>
+                                <th scope="col">Result</th>
+                            </tr></thead>
+                            <tbody>
+                                {% for check in recent_checks %}
+                                    {% set pill = {"VALID": "valid", "INTEGRITY_FAILURE": "failure"}.get(check.result, "not-found") %}
+                                    <tr>
+                                        <td>{{ check.verification_time.strftime("%d %b %Y, %H:%M") }}</td>
+                                        <td><code>{{ check.attempted_certificate_no }}</code></td>
+                                        <td><span class="status-pill status-pill--{{ pill }}">{{ check.result | replace("_", " ") | capitalize }}</span></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state"><p>You have not checked any certificates yet.</p></div>
+                {% endif %}
+            </section>
+        {% endif %}
     {% endif %}
 {% endblock %}
 

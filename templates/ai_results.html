@@ -5,7 +5,6 @@
 {% block content %}
     <header class="content-heading">
         <div>
-            <p class="eyebrow">Administrator · Model evaluation</p>
             <h1>AI and anomaly results</h1>
             <p class="muted">
                 Scores come from the saved Isolation Forest models, compared with
@@ -95,44 +94,32 @@
             <h2 class="card-title" id="metrics-chart-title">
                 Precision, recall, and F1 by method
             </h2>
-            <div class="chart-container">
-                <canvas id="metric-comparison-chart"
-                        aria-label="Grouped precision, recall and F1 bars for rules, model and combined methods"
-                        role="img"></canvas>
-            </div>
+            <div class="chart" id="metric-comparison-chart" role="img"
+                 aria-label="Grouped precision, recall and F1 bars for rules, model and combined methods"></div>
         </section>
 
         <section class="card chart-card" aria-labelledby="anomaly-chart-title">
             <h2 class="card-title" id="anomaly-chart-title">
                 Anomalies the model caught and missed, by type
             </h2>
-            <div class="chart-container">
-                <canvas id="anomalies-by-type-chart"
-                        aria-label="Stacked bars of caught and missed anomalies by type"
-                        role="img"></canvas>
-            </div>
+            <div class="chart" id="anomalies-by-type-chart" role="img"
+                 aria-label="Stacked bars of caught and missed anomalies by type"></div>
         </section>
 
         <section class="card chart-card" aria-labelledby="risk-chart-title">
             <h2 class="card-title" id="risk-chart-title">
                 Model risk-score histogram
             </h2>
-            <div class="chart-container">
-                <canvas id="risk-histogram-chart"
-                        aria-label="Logarithmic histogram of normal and anomalous risk scores"
-                        role="img"></canvas>
-            </div>
+            <div class="chart" id="risk-histogram-chart" role="img"
+                 aria-label="Logarithmic histogram of normal and anomalous risk scores"></div>
         </section>
 
         <section class="card chart-card" aria-labelledby="windows-chart-title">
             <h2 class="card-title" id="windows-chart-title">
                 Busiest verifier windows
             </h2>
-            <div class="chart-container">
-                <canvas id="verifier-windows-chart"
-                        aria-label="Verifier lookup windows, with abuse windows highlighted red"
-                        role="img"></canvas>
-            </div>
+            <div class="chart" id="verifier-windows-chart" role="img"
+                 aria-label="Verifier lookup windows, with abuse windows highlighted red"></div>
         </section>
     </div>
 
@@ -169,6 +156,5 @@
 
 {% block scripts %}
     {{ super() }}
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <script type="module" src="{{ url_for('static', filename='js/ai_results.js') }}"></script>
 {% endblock %}

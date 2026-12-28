@@ -139,7 +139,8 @@ def test_login_page_loads(client):
 
     assert response.status_code == 200
     assert b"Sign in" in response.data
-    assert b'href="/auth/login">Sign in</a>' in response.data
+    assert b'id="login-form"' in response.data
+    assert b'class="sidebar"' not in response.data
     assert b'name="csrf_token"' in response.data
 
 

@@ -183,6 +183,8 @@ Verify `CERT-2024-000100` again. Expected: **INTEGRITY FAILURE**, with no marks 
 
 Click **Integrity verification**. Expected: **Invalid records: 1** and **First invalid record: 100**.
 
+The linked blocks show record 100 in red as **Changed**, with a broken link after it. The **Dashboard** shows the same.
+
 > "Out of more than 2,000 records, it found exactly which one was changed."
 
 ### Step 5: Restore the mark (do not skip)

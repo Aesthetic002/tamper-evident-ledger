@@ -1,10 +1,15 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 
 {% block title %}Sign in | Tamper-Evident Ledger{% endblock %}
 
 {% block content %}
+    <div class="login-page">
+    <div class="brand">
+        <span class="brand-mark">{{ ui.icon("chain") }}</span>
+        <span>Tamper-Evident Ledger</span>
+    </div>
     <section class="card login-card" aria-labelledby="page-title">
-        <p class="eyebrow">College Certificate Verification</p>
         <h1 id="page-title">Sign in</h1>
         <p class="muted">Use your assigned college account to continue.</p>
 
@@ -24,6 +29,7 @@
             {{ form.submit(class_="button button-primary") }}
         </form>
     </section>
+    </div>
 {% endblock %}
 
 {% block scripts %}

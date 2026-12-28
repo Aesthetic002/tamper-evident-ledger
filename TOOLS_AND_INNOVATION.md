@@ -9,7 +9,7 @@
 | Purpose | Tool | Version | What it does in this project |
 |---|---|---|---|
 | Website | HTML, CSS, JavaScript | – | Forms and pages |
-| Charts | Chart.js | 4.4.1 | Graphs on the AI and alert pages |
+| Charts | Our own JavaScript (`static/js/charts.js`) | - | Graphs on the AI and alert pages, without internet |
 | Backend | Python, Flask | 3.12, 3.1.3 | Runs the application |
 | Database | SQLite (demo), MySQL (optional) | – | Stores records, users and logs |
 | Database access | Flask-SQLAlchemy, SQLAlchemy | 3.1.1, 2.1.9 | Connects Python to the database; bound parameters prevent SQL injection |
@@ -145,4 +145,4 @@ This is **synthetic data**, so it is not real-world accuracy.
 | "88% accurate" | "F1 of about 87-88% on synthetic data" |
 | "We used Bootstrap" | "We wrote our own CSS" |
 
-**For the demo:** keep the internet on. Chart.js loads from the web, and without it the AI results page shows an error instead of the scores.
+**For the demo:** no internet is needed. Only the first run on a new computer needs it, to install the Python packages.

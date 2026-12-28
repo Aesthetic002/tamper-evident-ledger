@@ -1,11 +1,11 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 
 {% block title %}Ledger Integrity | Tamper-Evident Ledger{% endblock %}
 
 {% block content %}
     <header class="content-heading">
         <div>
-            <p class="eyebrow">Tamper-Evident Ledger</p>
             <h1>Hash-chain integrity</h1>
             <p class="muted">
                 Verification is read-only for academic records. The check is
@@ -57,6 +57,7 @@
                     No hash-chain integrity failures were detected.
                 {% endif %}
             </div>
+            {{ ui.chain_strip(chain_blocks) }}
         {% else %}
             <div class="integrity-alert integrity-alert-invalid" role="alert">
                 Overall status: FAILURE. Integrity failures detected.
@@ -64,6 +65,8 @@
                     First invalid record: {{ result.first_invalid_record_id }}.
                 {% endif %}
             </div>
+
+            {{ ui.chain_strip(chain_blocks) }}
 
             <section class="failure-list" aria-labelledby="failure-heading">
                 <h2 id="failure-heading">Invalid record details</h2>

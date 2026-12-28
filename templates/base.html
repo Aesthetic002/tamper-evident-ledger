@@ -1,123 +1,123 @@
+{% import "_macros.html" as ui %}
+{% set role = current_user.role.role_name|lower if current_user.is_authenticated and current_user.role else "" %}
+{% set nav_groups = {
+    "administrator": [
+        ("Overview", [
+            ("dashboards.administrator_dashboard", "Dashboard", "dashboard", "", ""),
+            ("integrity.integrity_dashboard", "Integrity verification", "chain", "", ""),
+        ]),
+        ("Records", [
+            ("ledger.ledger_page", "Ledger", "ledger", "ledger", "1"),
+            ("issuance.issue_page", "Issue record", "issue", "", ""),
+        ]),
+        ("AI monitoring", [
+            ("ai_anomaly.ai_dashboard_page", "AI dashboard", "ai", "", ""),
+            ("alerts.alerts_page", "Alerts", "alert", "alerts", "4"),
+            ("ai_anomaly.anomaly_alerts_page", "Anomaly alerts", "warning", "", ""),
+            ("ai_results.ai_results_page", "AI results", "chart", "ai-results", "5"),
+        ]),
+        ("Audit", [
+            ("admin_tools.logs_page", "Logs", "logs", "", ""),
+            ("admin_tools.audit_assistant_page", "Audit assistant", "assistant", "assistant", "6"),
+        ]),
+    ],
+    "faculty": [
+        ("Overview", [
+            ("dashboards.faculty_dashboard", "Dashboard", "dashboard", "", ""),
+            ("integrity.integrity_dashboard", "Integrity verification", "chain", "", ""),
+        ]),
+        ("Records", [
+            ("ledger.ledger_page", "Ledger", "ledger", "ledger", "1"),
+            ("issuance.issue_page", "Issue record", "issue", "", ""),
+        ]),
+        ("AI monitoring", [
+            ("ai_anomaly.anomaly_alerts_page", "Anomaly alerts", "warning", "", ""),
+        ]),
+    ],
+    "verifier": [
+        ("Overview", [
+            ("dashboards.verifier_dashboard", "Dashboard", "dashboard", "", ""),
+            ("integrity.integrity_dashboard", "Integrity verification", "chain", "", ""),
+        ]),
+        ("Certificates", [
+            ("verification.verify_page", "Verify certificate", "verify", "verify", "2"),
+            ("ocr.document_check_page", "Document check", "document", "", ""),
+        ]),
+        ("Records", [
+            ("ledger.ledger_page", "Ledger", "ledger", "ledger", "1"),
+        ]),
+    ],
+}.get(role, []) %}
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="login-url" content="{{ url_for('auth.login') }}">
     <title>{% block title %}Tamper-Evident Ledger{% endblock %}</title>
+    <script>
+        try {
+            if (localStorage.getItem("ledger-theme") === "light" &&
+                sessionStorage.getItem("ledger-presentation-mode") !== "on") {
+                document.documentElement.dataset.theme = "light";
+            }
+        } catch (_error) { /* Storage is blocked: keep the dark theme. */ }
+    </script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
     {% block head %}{% endblock %}
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
 
-    <header class="presenter-strip" aria-label="Demo scenes">
-        <span class="presenter-label">Demo scenes</span>
-        {% if not current_user.is_authenticated %}
-            <a href="{{ url_for('auth.login') }}">Sign in</a>
-        {% endif %}
-        {% if current_user.is_authenticated and current_user.role %}
-            {% set role = current_user.role.role_name|lower %}
-            <a href="{{ url_for('ledger.ledger_page') }}"
-               data-scene="ledger" aria-keyshortcuts="1">Ledger</a>
-            {% if role == "administrator" %}
-                <a href="{{ url_for('dashboards.administrator_dashboard') }}">Administrator dashboard</a>
-                <a href="{{ url_for('issuance.issue_page') }}">Issue record</a>
-                <a href="{{ url_for('alerts.alerts_page') }}"
-                   data-scene="alerts" aria-keyshortcuts="4">Alerts</a>
-                <a href="{{ url_for('ai_anomaly.ai_dashboard_page') }}">AI dashboard</a>
-                <a href="{{ url_for('ai_anomaly.anomaly_alerts_page') }}">Anomaly alerts</a>
-                <a href="{{ url_for('ai_results.ai_results_page') }}"
-                   data-scene="ai-results" aria-keyshortcuts="5">AI results</a>
-                <a href="{{ url_for('admin_tools.audit_assistant_page') }}"
-                   data-scene="assistant" aria-keyshortcuts="6">Audit assistant</a>
-                <a href="{{ url_for('admin_tools.logs_page') }}">Logs</a>
-            {% elif role == "faculty" %}
-                <a href="{{ url_for('dashboards.faculty_dashboard') }}">Faculty dashboard</a>
-                <a href="{{ url_for('issuance.issue_page') }}">Issue record</a>
-                <a href="{{ url_for('ai_anomaly.anomaly_alerts_page') }}">Anomaly alerts</a>
-            {% elif role == "verifier" %}
-                <a href="{{ url_for('dashboards.verifier_dashboard') }}">Verifier dashboard</a>
-                <a href="{{ url_for('verification.verify_page') }}"
-                   data-scene="verify" aria-keyshortcuts="2">Verify certificate</a>
-                <a href="{{ url_for('ocr.document_check_page') }}">Document check</a>
-            {% endif %}
-            <a href="{{ url_for('integrity.integrity_dashboard') }}">Integrity check</a>
-        {% endif %}
-        <a href="{{ url_for('health_check') }}">Health check</a>
-    </header>
-
-    <div class="app-shell">
+    <div class="app-shell{% if not nav_groups %} app-shell--plain{% endif %}">
+        {% if nav_groups %}
         <aside class="sidebar" aria-label="Primary navigation">
             <div class="brand">
-                <span class="brand-mark" aria-hidden="true">TL</span>
+                <span class="brand-mark">{{ ui.icon("chain") }}</span>
                 <span>Tamper-Evident Ledger</span>
+                <button class="button button-secondary menu-toggle" id="menu-toggle" type="button"
+                        aria-expanded="false" aria-controls="sidebar-nav">
+                    {{ ui.icon("menu") }} Menu
+                </button>
             </div>
 
-            <nav class="sidebar-nav">
-                {% if current_user.is_authenticated and current_user.role %}
-                    {% set role = current_user.role.role_name|lower %}
-                    {% if role == "administrator" %}
-                        <a href="{{ url_for('dashboards.administrator_dashboard') }}">Dashboard</a>
-                        <a href="{{ url_for('ledger.ledger_page') }}">Ledger</a>
-                        <a href="{{ url_for('issuance.issue_page') }}">Issue record</a>
-                        <a href="{{ url_for('alerts.alerts_page') }}">Alerts</a>
-                        <a href="{{ url_for('ai_anomaly.ai_dashboard_page') }}">AI dashboard</a>
-                        <a href="{{ url_for('ai_anomaly.anomaly_alerts_page') }}">Anomaly alerts</a>
-                        <a href="{{ url_for('ai_results.ai_results_page') }}">AI results</a>
-                        <a href="{{ url_for('admin_tools.audit_assistant_page') }}">Audit assistant</a>
-                        <a href="{{ url_for('admin_tools.logs_page') }}">Logs</a>
-                        <a href="{{ url_for('integrity.integrity_dashboard') }}">Integrity verification</a>
-                    {% elif role == "faculty" %}
-                        <a href="{{ url_for('dashboards.faculty_dashboard') }}">Dashboard</a>
-                        <a href="{{ url_for('ledger.ledger_page') }}">Ledger</a>
-                        <a href="{{ url_for('issuance.issue_page') }}">Issue record</a>
-                        <a href="{{ url_for('ai_anomaly.anomaly_alerts_page') }}">Anomaly alerts</a>
-                        <a href="{{ url_for('integrity.integrity_dashboard') }}">Integrity verification</a>
-                    {% elif role == "verifier" %}
-                        <a href="{{ url_for('dashboards.verifier_dashboard') }}">Dashboard</a>
-                        <a href="{{ url_for('ledger.ledger_page') }}">Ledger</a>
-                        <a href="{{ url_for('verification.verify_page') }}">Verify certificate</a>
-                        <a href="{{ url_for('ocr.document_check_page') }}">Document check</a>
-                        <a href="{{ url_for('integrity.integrity_dashboard') }}">Integrity verification</a>
-                    {% endif %}
-                {% else %}
-                    <a href="{{ url_for('auth.login') }}">Sign in</a>
-                {% endif %}
+            <nav class="sidebar-nav" id="sidebar-nav">
+                {% for group, links in nav_groups %}
+                    <div class="nav-group">
+                        <p class="nav-group-title">{{ group }}</p>
+                        {% for endpoint, label, icon_name, scene, key in links %}
+                            <a href="{{ url_for(endpoint) }}"
+                               {% if request.endpoint == endpoint %}aria-current="page"{% endif %}
+                               {% if scene %}data-scene="{{ scene }}" aria-keyshortcuts="{{ key }}" title="Shortcut: {{ key }}"{% endif %}>
+                                {{- ui.icon(icon_name) }}<span>{{ label }}</span></a>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
             </nav>
         </aside>
+        {% endif %}
 
         <div class="app-main">
+            {% if current_user.is_authenticated %}
             <header class="topbar">
                 <div class="topbar-user">
-                    {% if current_user.is_authenticated %}
-                        <span class="user-name">{{ current_user.name }}</span>
-                        {% if current_user.role %}
-                            <span class="user-role">{{ current_user.role.role_name }}</span>
-                        {% endif %}
-                    {% else %}
-                        <span class="user-name">Guest</span>
+                    <span class="user-name">{{ current_user.name }}</span>
+                    {% if current_user.role %}
+                        <span class="user-role">{{ current_user.role.role_name }}</span>
                     {% endif %}
                 </div>
                 <div class="topbar-actions">
-                    <button class="button button-secondary" id="theme-toggle"
-                            type="button" aria-pressed="false">
-                        Dark mode
-                    </button>
-                    <button class="button button-secondary" id="presentation-toggle"
-                            type="button" aria-pressed="false">
-                        Presentation mode
-                    </button>
-                    {% if current_user.is_authenticated %}
-                        <form method="post" action="{{ url_for('auth.logout') }}">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button class="button button-primary" type="submit">Log out</button>
-                        </form>
-                    {% else %}
-                        <a class="button button-primary" href="{{ url_for('auth.login') }}">Sign in</a>
-                    {% endif %}
+                    <button class="button button-quiet" id="theme-toggle"
+                            type="button">Light mode</button>
+                    <button class="button button-quiet" id="presentation-toggle"
+                            type="button" aria-pressed="false">Presentation mode</button>
+                    <form method="post" action="{{ url_for('auth.logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="button button-secondary" type="submit">Log out</button>
+                    </form>
                 </div>
             </header>
+            {% endif %}
 
             <div class="toast-region" id="toast-region" role="status"
                  aria-live="polite" aria-atomic="false">

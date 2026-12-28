@@ -1,4 +1,4 @@
-import { getAIAnomalies } from "./api.js";
+import { getAIAnomalies, readableLabel } from "./api.js";
 
 const loading = document.querySelector("#anomaly-alerts-loading");
 const errorRegion = document.querySelector("#anomaly-alerts-error");
@@ -19,14 +19,14 @@ function renderAlert(alert) {
     addCell(
         row,
         alert.record_id === null
-            ? `${alert.event_type} #${alert.event_id}`
+            ? `${readableLabel(alert.event_type)} #${alert.event_id}`
             : `Record #${alert.record_id}`,
     );
-    addCell(row, alert.anomaly_type);
-    addCell(row, alert.risk_level);
+    addCell(row, readableLabel(alert.anomaly_type));
+    addCell(row, readableLabel(alert.risk_level));
     addCell(row, Number(alert.risk_score).toFixed(2));
     addCell(row, alert.reason);
-    addCell(row, alert.status);
+    addCell(row, readableLabel(alert.status));
     return row;
 }
 

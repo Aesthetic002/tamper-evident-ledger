@@ -1,4 +1,5 @@
-import { getAIResults } from "./api.js";
+import { getAIResults, readableLabel } from "./api.js";
+import { columnChart, rowChart } from "./charts.js";
 
 const loading = document.querySelector("#ai-results-loading");
 const errorRegion = document.querySelector("#ai-results-error");
@@ -78,105 +79,68 @@ function renderConfusionMatrix(matrix) {
 }
 
 function renderCharts(result) {
-    if (!window.Chart) {
-        throw new Error("Chart.js could not be loaded.");
-    }
-
     const methods = result.metric_comparison;
-    new window.Chart(document.querySelector("#metric-comparison-chart"), {
-        type: "bar",
-        data: {
-            labels: ["Precision", "Recall", "F1"],
-            datasets: methods.map((method, index) => ({
-                label: method.method,
-                data: [method.precision, method.recall, method.f1],
-                backgroundColor: ["#1F4E9C", "#1B8A3C", "#E08A00"][index],
-            })),
+    const methodColors = ["neutral", "chart-a", "valid"];
+    columnChart(
+        document.querySelector("#metric-comparison-chart"),
+        ["Precision", "Recall", "F1"],
+        methods.map((method, index) => ({
+            name: method.method,
+            color: methodColors[index],
+            values: [method.precision, method.recall, method.f1],
+        })),
+        {
+            maximum: 1,
+            showValues: true,
+            format: (value) => `${Math.round(value * 100)}%`,
         },
-        options: {
-            maintainAspectRatio: false,
-            scales: { y: { min: 0, max: 1 } },
-        },
-    });
+    );
 
     const anomalyTypes = result.anomalies_by_type;
-    new window.Chart(document.querySelector("#anomalies-by-type-chart"), {
-        type: "bar",
-        data: {
-            labels: anomalyTypes.map((item) => item.type),
-            datasets: [
-                {
-                    label: "Caught",
-                    data: anomalyTypes.map((item) => item.caught),
-                    backgroundColor: "#1B8A3C",
-                },
-                {
-                    label: "Missed",
-                    data: anomalyTypes.map((item) => item.missed),
-                    backgroundColor: "#E08A00",
-                },
-            ],
-        },
-        options: {
-            maintainAspectRatio: false,
-            scales: {
-                x: { stacked: true },
-                y: { stacked: true, beginAtZero: true },
+    columnChart(
+        document.querySelector("#anomalies-by-type-chart"),
+        anomalyTypes.map((item) => readableLabel(item.type)),
+        [
+            {
+                name: "Caught",
+                color: "valid",
+                values: anomalyTypes.map((item) => item.caught),
             },
-        },
-    });
+            {
+                name: "Missed",
+                color: "warning",
+                values: anomalyTypes.map((item) => item.missed),
+            },
+        ],
+        { stacked: true },
+    );
 
     const histogram = result.risk_histogram;
-    new window.Chart(document.querySelector("#risk-histogram-chart"), {
-        type: "bar",
-        data: {
-            labels: histogram.bins,
-            datasets: [
-                {
-                    label: "Normal",
-                    data: histogram.normal.map((count) => count || null),
-                    backgroundColor: "#1F4E9C",
-                },
-                {
-                    label: "Anomalous",
-                    data: histogram.anomalous.map((count) => count || null),
-                    backgroundColor: "#C62828",
-                },
-            ],
-        },
-        options: {
-            maintainAspectRatio: false,
-            scales: {
-                y: {
-                    type: "logarithmic",
-                    min: 1,
-                    ticks: { precision: 0 },
-                },
-            },
-        },
-    });
+    columnChart(
+        document.querySelector("#risk-histogram-chart"),
+        histogram.bins,
+        [
+            { name: "Normal", color: "chart-a", values: histogram.normal },
+            { name: "Anomalous", color: "failure", values: histogram.anomalous },
+        ],
+        { logarithmic: true },
+    );
 
-    const windows = result.verifier_windows;
-    new window.Chart(document.querySelector("#verifier-windows-chart"), {
-        type: "bar",
-        data: {
-            labels: windows.map(
-                (item) => `${item.verifier} · ${item.window_start}`,
-            ),
-            datasets: [{
-                label: "Lookups",
-                data: windows.map((item) => item.lookups),
-                backgroundColor: windows.map(
-                    (item) => item.is_abuse ? "#C62828" : "#1F4E9C",
-                ),
-            }],
-        },
-        options: {
-            indexAxis: "y",
-            maintainAspectRatio: false,
-            scales: { x: { beginAtZero: true } },
-        },
-    });
+    rowChart(
+        document.querySelector("#verifier-windows-chart"),
+        result.verifier_windows.map((item) => {
+            const time = item.window_start.replace("T", " ");
+            return {
+                // The year is in the tooltip, so the name fits.
+                label: `${item.verifier}, ${time.slice(5)}`,
+                value: item.lookups,
+                color: item.is_abuse ? "failure" : "chart-a",
+                title: `${item.verifier}, ${time}: ${item.lookups} lookups${
+                    item.is_abuse ? " (abuse)" : ""}`,
+            };
+        }),
+        { name: "Lookups" },
+    );
 }
 
 function renderResults(result) {

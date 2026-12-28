@@ -105,7 +105,7 @@ function makeBlock(record) {
     heading.textContent = `Record #${record.record_id}`;
 
     const marks = document.createElement("p");
-    marks.textContent = `Marks / result: ${record.marks_or_result}`;
+    marks.textContent = `Marks: ${record.marks_or_result}`;
 
     block.append(heading, marks);
     addHashLine(block, record.prev_hash, record.curr_hash);
@@ -192,7 +192,6 @@ function renderRecords(records) {
             const arrow = document.createElement("div");
             arrow.className = "ledger-arrow";
             arrow.setAttribute("aria-hidden", "true");
-            arrow.textContent = "↓";
             blockView.append(arrow);
         }
         blockView.append(makeBlock(record));
@@ -246,6 +245,14 @@ function renderFailureDetails(container, failures) {
     container.hidden = failures.length === 0;
 }
 
+// An intact record whose neighbour was removed has only a broken link.
+function failureLabel(entry) {
+    const changed = (entry.failures || []).some((failure) =>
+        ["CURR_HASH_MISMATCH", "RECORD_CONTENT_INVALID"]
+            .includes(failure.failure_type));
+    return changed ? "Changed" : "Link broken";
+}
+
 function applyVerification() {
     if (!verification) return;
 
@@ -281,13 +288,14 @@ function applyVerification() {
         const entry = verification.records[index];
         if (index === firstInvalidIndex) {
             element.classList.add("ledger-record--failed");
-            if (status) status.textContent = "First failing record";
+            const label = failureLabel(entry);
+            if (status) status.textContent = label;
             if (details) renderFailureDetails(details, entry.failures || []);
-            if (tableStatus) tableStatus.textContent = "First failure";
+            if (tableStatus) tableStatus.textContent = label;
         } else if (firstInvalidIndex >= 0 && index > firstInvalidIndex) {
             element.classList.add("ledger-record--dependent");
-            if (status) status.textContent = "Depends on a failed block";
-            if (tableStatus) tableStatus.textContent = "Depends on failure";
+            if (status) status.textContent = "After the break";
+            if (tableStatus) tableStatus.textContent = "After the break";
         } else {
             element.classList.add("ledger-record--verified");
             if (status) status.textContent = "Valid";
@@ -330,11 +338,18 @@ function showVerification(result) {
         const firstFailurePage = Math.floor(firstInvalidIndex / PAGE_SIZE) + 1;
         if (page !== firstFailurePage) {
             page = firstFailurePage;
-            loadRecords().then(applyVerification);
+            loadRecords().then(showFirstFailure);
             return;
         }
     }
     applyVerification();
+    showFirstFailure();
+}
+
+function showFirstFailure() {
+    if (tableVisible) return;
+    blockView.querySelector(".ledger-record--failed")
+        ?.scrollIntoView({ block: "center" });
 }
 
 searchForm.addEventListener("submit", (event) => {

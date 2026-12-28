@@ -211,7 +211,7 @@ A mismatch means "please check". It is not proof of forgery.
 | Why this algorithm? | We do not have real labelled cheating data, and it works without labels. |
 | Does it use ChatGPT or an LLM? | No. It is classical machine learning. |
 | Does it block or change records? | No. It only raises alerts. |
-| Does it need internet? | No. It runs on this PC. Only some charts load from the web. |
+| Does it need internet? | No. Everything runs on this PC, including the charts. |
 | Who writes the reason? | Simple rules in the code, after the AI flags the record. |
 | How were 0.54 and 0.70 chosen? | By testing on separately generated sample data, not on this dataset. |
 | Can it work without the hash chain? | Yes, but they find different problems, so we use both. |

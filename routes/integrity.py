@@ -15,6 +15,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from extensions import db
 from models import AcademicRecord, AuditLog
 from routes.decorators import role_required
+from services.chain_view import chain_window
 from services.hash_service import verify_all_records, verify_record
 
 integrity_blueprint = Blueprint(
@@ -112,7 +113,11 @@ def _record_audit(result, verified_at, record_id=None):
 
 
 def _render_report(result):
-    return render_template("integrity_dashboard.html", result=result)
+    return render_template(
+        "integrity_dashboard.html",
+        result=result,
+        chain_blocks=chain_window(result),
+    )
 
 
 def _perform_verification(

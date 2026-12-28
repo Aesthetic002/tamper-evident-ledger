@@ -1,4 +1,10 @@
-import { getAlerts, showToast, updateAlert } from "./api.js";
+import {
+    getAlerts,
+    readableLabel,
+    showToast,
+    updateAlert,
+} from "./api.js";
+import { rowChart } from "./charts.js";
 
 const tableBody = document.querySelector("#alerts-table-body");
 const filtersForm = document.querySelector("#alert-filters");
@@ -7,10 +13,9 @@ const actionError = document.querySelector("#alert-action-error");
 const actionStatus = document.querySelector("#alert-action-status");
 const loading = document.querySelector("#alerts-loading");
 const emptyState = document.querySelector("#alerts-empty");
-const chartCanvas = document.querySelector("#alert-status-chart");
+const statusChart = document.querySelector("#alert-status-chart");
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
 const stats = { open: 0, reviewed: 0, dismissed: 0 };
-let statusChart;
 
 function updateStatsChart() {
     document.querySelector("#open-count").textContent = String(stats.open);
@@ -19,13 +24,7 @@ function updateStatsChart() {
     document.querySelector("#dismissed-count").textContent =
         String(stats.dismissed);
 
-    if (!statusChart) return;
-    statusChart.data.datasets[0].data = [
-        stats.open,
-        stats.reviewed,
-        stats.dismissed,
-    ];
-    statusChart.update();
+    renderChart();
 }
 
 function createCell(text) {
@@ -70,7 +69,7 @@ function renderRow(alert) {
 
     row.append(
         createCell(formatTime(alert.detected_at)),
-        createCell(alert.type),
+        createCell(readableLabel(alert.type)),
         createCell(
             alert.record_id === null
                 ? `${alert.event_type === "VERIFICATION" ? "Verification" : "Event"} #${alert.event_id}`
@@ -78,7 +77,7 @@ function renderRow(alert) {
         ),
         riskCell(alert.risk_score),
         createCell(alert.reason),
-        createCell(alert.status),
+        createCell(readableLabel(alert.status)),
     );
 
     const actions = document.createElement("td");
@@ -100,9 +99,7 @@ function renderRow(alert) {
 
 function createActionButton(alertId, action, label) {
     const button = document.createElement("button");
-    button.className = action === "dismiss"
-        ? "button button-secondary alert-action"
-        : "button button-primary alert-action";
+    button.className = "button button-secondary alert-action";
     button.type = "button";
     button.dataset.alertId = String(alertId);
     button.dataset.action = action;
@@ -111,25 +108,11 @@ function createActionButton(alertId, action, label) {
 }
 
 function renderChart() {
-    if (!window.Chart) {
-        throw new Error("Chart.js could not be loaded.");
-    }
-    if (statusChart) statusChart.destroy();
-    statusChart = new window.Chart(chartCanvas, {
-        type: "doughnut",
-        data: {
-            labels: ["Open", "Reviewed", "Dismissed"],
-            datasets: [{
-                data: [stats.open, stats.reviewed, stats.dismissed],
-                backgroundColor: ["#E08A00", "#1F4E9C", "#667085"],
-                borderColor: "transparent",
-            }],
-        },
-        options: {
-            maintainAspectRatio: false,
-            plugins: { legend: { position: "bottom" } },
-        },
-    });
+    rowChart(statusChart, [
+        { label: "Open", value: stats.open, color: "warning" },
+        { label: "Reviewed", value: stats.reviewed, color: "chart-a" },
+        { label: "Dismissed", value: stats.dismissed, color: "border-strong" },
+    ], { name: "Alerts" });
 }
 
 async function loadAlerts() {
@@ -147,7 +130,6 @@ async function loadAlerts() {
         );
         emptyState.hidden = result.alerts.length !== 0;
         updateStatsChart();
-        renderChart();
     } catch (error) {
         tableBody.replaceChildren();
         emptyState.hidden = true;
@@ -201,7 +183,7 @@ tableBody.addEventListener("click", async (event) => {
         const result = await updateAlert(alertId, action, csrfToken);
         const previousStatus = row.dataset.status;
         row.dataset.status = result.status;
-        row.children[5].textContent = result.status;
+        row.children[5].textContent = readableLabel(result.status);
         row.children[6].replaceChildren();
         const completion = document.createElement("span");
         completion.className = "muted";

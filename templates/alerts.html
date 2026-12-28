@@ -10,7 +10,6 @@
 {% block content %}
     <header class="content-heading">
         <div>
-            <p class="eyebrow">Administrator</p>
             <h1>Anomaly alerts</h1>
             <p class="muted">Review AI-generated advisory alerts and risk scores.</p>
         </div>
@@ -33,11 +32,8 @@
 
     <section class="card chart-card" aria-labelledby="alert-chart-title">
         <h2 class="card-title" id="alert-chart-title">Alerts by status</h2>
-        <div class="chart-container chart-container-small">
-            <canvas id="alert-status-chart"
-                    aria-label="Doughnut chart of alert counts by status"
-                    role="img"></canvas>
-        </div>
+        <div class="chart" id="alert-status-chart" role="img"
+             aria-label="Bar chart of alert counts by status"></div>
     </section>
 
     <p class="permanent-advisory-note">
@@ -101,6 +97,5 @@
 
 {% block scripts %}
     {{ super() }}
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <script type="module" src="{{ url_for('static', filename='js/alerts.js') }}"></script>
 {% endblock %}

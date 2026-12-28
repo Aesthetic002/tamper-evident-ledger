@@ -295,14 +295,13 @@ function initializeThemeToggle() {
     const presentationToggle = document.getElementById("presentation-toggle");
     const root = document.documentElement;
     let savedTheme = window.localStorage.getItem("ledger-theme");
-    if (savedTheme !== "dark") savedTheme = "light";
+    if (savedTheme !== "light") savedTheme = "dark";
     root.dataset.theme = savedTheme;
 
     const updateToggle = () => {
         const isDark = root.dataset.theme === "dark";
         if (toggle) {
             toggle.textContent = isDark ? "Light mode" : "Dark mode";
-            toggle.setAttribute("aria-pressed", String(isDark));
             toggle.disabled = window.presentationMode === true;
         }
     };
@@ -366,20 +365,18 @@ function initializeThemeToggle() {
     }
 }
 
-function initializePresenterScenes() {
-    const normalizePath = (path) => path.replace(/\/+$/, "") || "/";
-    const currentPath = normalizePath(window.location.pathname);
-    document.querySelectorAll(".presenter-strip a[href]").forEach((link) => {
-        const isCurrent =
-            normalizePath(new URL(link.href, window.location.origin).pathname) ===
-            currentPath;
-        if (isCurrent) {
-            link.setAttribute("aria-current", "page");
-        } else {
-            link.removeAttribute("aria-current");
-        }
+function initializeMenu() {
+    const toggle = document.getElementById("menu-toggle");
+    const nav = document.getElementById("sidebar-nav");
+    if (!toggle || !nav) return;
+    toggle.addEventListener("click", () => {
+        const open = nav.dataset.open !== "true";
+        nav.dataset.open = String(open);
+        toggle.setAttribute("aria-expanded", String(open));
     });
+}
 
+function initializeShortcuts() {
     const sceneForKey = {
         "1": "ledger",
         "2": "verify",
@@ -399,7 +396,7 @@ function initializePresenterScenes() {
         const scene = sceneForKey[event.key];
         if (!scene) return;
         const link = document.querySelector(
-            `.presenter-strip [data-scene="${scene}"]`,
+            `.sidebar-nav [data-scene="${scene}"]`,
         );
         if (!link) return;
         event.preventDefault();
@@ -415,7 +412,14 @@ document.addEventListener("click", (event) => {
 document.addEventListener("DOMContentLoaded", () => {
     initializeHashDisplays();
     initializeThemeToggle();
-    initializePresenterScenes();
+    initializeMenu();
+    initializeShortcuts();
 });
+
+// "BULK_ISSUANCE" -> "Bulk issuance"
+export function readableLabel(code) {
+    const words = String(code ?? "").replace(/_/g, " ").toLowerCase();
+    return words.charAt(0).toUpperCase() + words.slice(1);
+}
 
 export { showToast };

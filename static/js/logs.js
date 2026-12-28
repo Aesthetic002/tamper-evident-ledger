@@ -1,4 +1,4 @@
-import { getAuditLogs, getVerificationLogs } from "./api.js";
+import { getAuditLogs, getVerificationLogs, readableLabel } from "./api.js";
 
 const filtersForm = document.querySelector("#log-filters");
 const tabs = [...document.querySelectorAll("[data-log-type]")];
@@ -58,6 +58,9 @@ function formatValue(field, value) {
     if (field.endsWith("_time")) {
         const date = new Date(value);
         return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
+    }
+    if (["action", "outcome", "result"].includes(field)) {
+        return readableLabel(value);
     }
     return String(value);
 }

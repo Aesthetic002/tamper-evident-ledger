@@ -2,8 +2,10 @@ import {
     detectAIAnomalies,
     getAIAnomalies,
     getOCRStats,
+    readableLabel,
     retrainAIModel,
 } from "./api.js";
+import { rowChart } from "./charts.js";
 
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
 const loading = document.querySelector("#ai-dashboard-loading");
@@ -14,7 +16,6 @@ const emptyState = document.querySelector("#ai-alerts-empty");
 const statusRegion = document.querySelector("#ai-dashboard-status");
 const detectButton = document.querySelector("#detect-anomalies");
 const retrainButton = document.querySelector("#retrain-model");
-let categoryChart;
 
 function cell(value) {
     const element = document.createElement("td");
@@ -30,13 +31,13 @@ function renderAlert(alert) {
         cell(new Date(alert.detected_at).toLocaleString()),
         cell(
             alert.record_id === null
-                ? `${alert.event_type} #${alert.event_id}`
+                ? `${readableLabel(alert.event_type)} #${alert.event_id}`
                 : `Record #${alert.record_id}`,
         ),
-        cell(alert.anomaly_type),
-        cell(`${alert.risk_level} · ${Number(alert.risk_score).toFixed(2)}`),
+        cell(readableLabel(alert.anomaly_type)),
+        cell(`${readableLabel(alert.risk_level)}, ${Number(alert.risk_score).toFixed(2)}`),
         cell(alert.reason),
-        cell(alert.status),
+        cell(readableLabel(alert.status)),
     );
     return row;
 }
@@ -47,45 +48,17 @@ function displayError(message) {
 }
 
 function renderCategoryChart(alerts) {
-    const error = document.querySelector("#anomaly-chart-error");
-    if (!window.Chart) {
-        error.textContent = "The anomaly category chart could not be loaded.";
-        error.hidden = false;
-        return;
-    }
     const categories = new Map();
     alerts.forEach((alert) => {
-        categories.set(
-            alert.anomaly_type,
-            (categories.get(alert.anomaly_type) || 0) + 1,
-        );
+        const label = readableLabel(alert.anomaly_type);
+        categories.set(label, (categories.get(label) || 0) + 1);
     });
-    if (categoryChart) categoryChart.destroy();
-    categoryChart = new window.Chart(
+    const rows = [...categories].sort((a, b) => b[1] - a[1]);
+    rowChart(
         document.querySelector("#anomaly-category-chart"),
-        {
-            type: "doughnut",
-            data: {
-                labels: [...categories.keys()],
-                datasets: [{
-                    data: [...categories.values()],
-                    backgroundColor: [
-                        "#1F4E9C",
-                        "#C62828",
-                        "#E08A00",
-                        "#1B8A3C",
-                        "#667085",
-                    ],
-                    borderColor: "transparent",
-                }],
-            },
-            options: {
-                maintainAspectRatio: false,
-                plugins: { legend: { position: "bottom" } },
-            },
-        },
+        rows.map(([label, value]) => ({ label, value, color: "chart-a" })),
+        { name: "Alerts" },
     );
-    error.hidden = true;
 }
 
 async function loadDashboard() {
@@ -94,23 +67,23 @@ async function loadDashboard() {
     try {
         const result = await getAIAnomalies();
         document.querySelector("#anomaly-record-count").textContent =
-            String(result.records_analyzed);
+            Number(result.records_analyzed).toLocaleString();
         document.querySelector("#anomaly-alert-count").textContent =
-            String(result.total_alerts);
+            Number(result.total_alerts).toLocaleString();
         document.querySelector("#anomaly-high-count").textContent =
-            String(result.risk_levels.HIGH);
+            Number(result.risk_levels.HIGH).toLocaleString();
         document.querySelector("#anomaly-medium-count").textContent =
-            String(result.risk_levels.MEDIUM);
+            Number(result.risk_levels.MEDIUM).toLocaleString();
         document.querySelector("#anomaly-low-count").textContent =
-            String(result.risk_levels.LOW);
+            Number(result.risk_levels.LOW).toLocaleString();
         document.querySelector("#model-status").textContent =
-            result.model_status || "Available to administrator";
+            readableLabel(result.model_status) || "Available to administrator";
         document.querySelector("#model-trained-at").textContent =
             result.last_training_time
                 ? new Date(result.last_training_time).toLocaleString()
                 : "Not trained";
         document.querySelector("#verifier-model-status").textContent =
-            result.verifier_model_status || "Available to administrator";
+            readableLabel(result.verifier_model_status) || "Available to administrator";
         document.querySelector("#verifier-model-trained-at").textContent =
             result.verifier_last_training_time
                 ? new Date(result.verifier_last_training_time).toLocaleString()
@@ -119,13 +92,13 @@ async function loadDashboard() {
         try {
             const ocrStats = await getOCRStats();
             document.querySelector("#ocr-total-count").textContent =
-                String(ocrStats.total);
+                Number(ocrStats.total).toLocaleString();
             document.querySelector("#ocr-verified-count").textContent =
-                String(ocrStats.verified);
+                Number(ocrStats.verified).toLocaleString();
             document.querySelector("#ocr-mismatch-count").textContent =
-                String(ocrStats.mismatches);
+                Number(ocrStats.mismatches).toLocaleString();
             document.querySelector("#ocr-review-count").textContent =
-                String(ocrStats.review_required);
+                Number(ocrStats.review_required).toLocaleString();
             ocrStatsError.hidden = true;
         } catch (error) {
             ocrStatsError.textContent =
