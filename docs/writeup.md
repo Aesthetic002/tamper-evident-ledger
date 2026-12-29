@@ -15,28 +15,11 @@ Colleges store marks and certificates in ordinary databases. Anyone with direct 
 
 ## 3. ER Diagram
 
-```text
-   STUDENT                                    ROLE
-      | 1                                       | 1
-    <Has>                                 <Assigned to>
-      | N                                       | N
-ACADEMIC_RECORD  N ------<Creates>------ 1  USER_ACCOUNT
-      | 1
-  <Issued as>
-      | 1
- CERTIFICATE  1 ------<Checked by>------ N  VERIFICATION_LOG
-```
+![ER diagram in Chen notation](er_diagram.png)
 
-**Add these relationships to the same diagram:**
+**Symbols:** rectangle = entity, oval = attribute, underlined oval = primary key, diamond = relationship, double line = total participation, single line = partial participation, 1 and N = cardinality ratio.
 
-| Entity | Relationship | Entity | Ratio |
-|---|---|---|---|
-| ACADEMIC_RECORD | Corrects | ACADEMIC_RECORD (itself) | 1:N |
-| USER_ACCOUNT | Performs | VERIFICATION_LOG | 1:N |
-| USER_ACCOUNT | Generates | AUDIT_LOG | 1:N |
-| ACADEMIC_RECORD | Refers to | AUDIT_LOG | 1:N |
-| USER_ACCOUNT | Reviews | ANOMALY_ALERT | 1:N |
-| CERTIFICATE | Compared in | DOCUMENT_CHECK | 1:N |
+Foreign keys are not drawn as ovals, because the diamonds already show those links. Only the main attributes are drawn; the full list is in Section 4.
 
 ## 4. Tables / Relations
 
